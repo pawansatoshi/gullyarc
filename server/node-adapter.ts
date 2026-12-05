@@ -7,7 +7,10 @@ import type { ApiReq } from "./http";
 /** Converts a Node request into the framework-free ApiReq and writes the ApiRes back. Used by Vercel and the local dev server. */
 export async function nodeHandler(req: IncomingMessage & { body?: unknown }, res: ServerResponse): Promise<void> {
   const url = new URL(req.url ?? "/", "http://local");
-  const path = url.pathname.replace(/^\/api\/?/, "");
+  const rawPath = url.pathname.replace(/^\/api\/?/, "");
+  // Stable single-segment gateway for platforms that do not route nested catch-all paths.
+  const routed = rawPath === "gateway" ? url.searchParams.get("route") : rawPath;
+  const path = routed && /^[a-z][a-z0-9-]*(?:\/[a-z][a-z0-9-]*)*$/.test(routed) ? routed : "";
   const query: Record<string, string> = {};
   url.searchParams.forEach((v, k) => (query[k] = v));
   let body: unknown = req.body;

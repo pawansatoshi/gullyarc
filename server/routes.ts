@@ -16,6 +16,15 @@ type Handler = (req: ApiReq) => Promise<ApiRes>;
 const NO_STORE = { "cache-control": "no-store" };
 
 const routes: Record<string, Handler> = {
+  "GET health": async () => {
+    let db: "connected" | "not-configured" | "error" = "not-configured";
+    if (dbConfigured()) {
+      try { await q("SELECT 1"); db = "connected"; } catch { db = "error"; }
+    }
+    const auth = sessionSecret() ? "ready" : "not-configured";
+    const ready = db === "connected" && auth === "ready";
+    return { status: ready ? 200 : 503, body: { status: ready ? "healthy" : "degraded", db, auth }, headers: NO_STORE };
+  },
   "GET status": async (req) => {
     const chain = chainFromReq(req);
     let db: "connected" | "not-configured" | "error" = "not-configured";

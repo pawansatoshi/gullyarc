@@ -6,6 +6,9 @@
   "functions": {
     "api/[...slug].js": {
       "maxDuration": 10
+    },
+    "api/gateway.js": {
+      "maxDuration": 10
     }
   },
   "redirects": [
