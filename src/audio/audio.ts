@@ -15,8 +15,10 @@ function ac(): AudioContext | null {
 export type Sfx = "click" | "release" | "hit" | "out" | "win" | "lose";
 
 export function playSfx(kind: Sfx, volume: number): void {
+  if (typeof window !== "undefined") window.dispatchEvent(new CustomEvent<Sfx>("gullyarc:game-sfx", { detail: kind }));
+  if (volume <= 0) return;
   const a = ac();
-  if (!a || volume <= 0) return;
+  if (!a) return;
   const now = a.currentTime;
   const tone = (freq: number, start: number, dur: number, type: OscillatorType, gain: number, endFreq?: number) => {
     const o = a.createOscillator();
@@ -73,4 +75,42 @@ export function speak(text: string, locale: string, rate: number, volume: number
 
 export function stopSpeech(): void {
   if (speechSupported()) speechSynthesis.cancel();
+}
+
+/** Short original synthesized spectator reactions. Never feeds gameplay or score state. */
+export function playCrowd(kind: "clap" | "miss", volume: number): void {
+  if (volume <= 0 || (typeof document !== "undefined" && document.hidden)) return;
+  try {
+    const a = ac();
+    if (!a) return;
+    const now = a.currentTime;
+    if (kind === "clap") {
+      const length = Math.ceil(a.sampleRate * 0.09);
+      const buffer = a.createBuffer(1, length, a.sampleRate);
+      const samples = buffer.getChannelData(0);
+      for (let i = 0; i < length; i++) samples[i] = (Math.random() * 2 - 1) * Math.exp(-i / (a.sampleRate * 0.016));
+      for (let i = 0; i < 7; i++) {
+        const source = a.createBufferSource();
+        const filter = a.createBiquadFilter();
+        const gain = a.createGain();
+        source.buffer = buffer; filter.type = "bandpass"; filter.frequency.value = 900 + Math.random() * 900;
+        gain.gain.value = Math.min(1, volume) * (0.15 + Math.random() * 0.12);
+        source.connect(filter).connect(gain).connect(a.destination);
+        const when = now + i * 0.075 + Math.random() * 0.028;
+        source.start(when); source.stop(when + 0.09);
+        source.onended = () => { source.disconnect(); filter.disconnect(); gain.disconnect(); };
+      }
+    } else {
+      const source = a.createOscillator();
+      const gain = a.createGain();
+      source.type = "sine";
+      source.frequency.setValueAtTime(280, now);
+      source.frequency.exponentialRampToValueAtTime(160, now + 0.25);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(Math.max(0.0002, Math.min(1, volume) * 0.12), now + 0.04);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+      source.connect(gain).connect(a.destination); source.start(now); source.stop(now + 0.29);
+      source.onended = () => { source.disconnect(); gain.disconnect(); };
+    }
+  } catch { /* audio unavailable: visual reaction and caption remain */ }
 }
