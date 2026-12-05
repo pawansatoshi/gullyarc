@@ -38,7 +38,7 @@ Test evidence this pass: `bun run check` = oxlint 0 errors, `tsc --noEmit` clean
 | 30 | SEO/discovery | PARTIAL | Meta/OG tags. Sitemap, robots, per-route metadata: NOT IMPLEMENTED. |
 | 31 | QA / dual-network regression | PARTIAL | See test counts above. E2E and real-wallet network tests: NOT IMPLEMENTED. No Android manual testing was done. |
 | 32 | GitHub, CI, docs | PARTIAL | Docs added. GitHub Actions CI: NOT IMPLEMENTED. Push needs GitHub authorization from the owner. |
-| 33 | Vercel deployment | see final report | |
+| 33 | Vercel deployment | PARTIAL | Static build deployed to https://arc-studio-ce54693caafe401ea19170d2.vercel.app (HTTP 200 on `/`, `/games/kanche`, `/wallet`, `/sw.js`, manifest, icons; CSP and security headers present). `gullyarc.vercel.app` returned 404 when checked, so that alias is not assigned to this project. Database, API and admin protection: not deployed (not built). |
 | 34 | Operations/recovery | NOT IMPLEMENTED | |
 | 35 | Roadmap | Phases 1, 3 (mostly), 4 (contracts only) done; 2 partial | Continue at phase 2 completion, 5, 6... |
 | 36 | Mainnet activation checklist | NOT STARTED (by design) | Gated. |
