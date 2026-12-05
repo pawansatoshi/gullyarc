@@ -7,6 +7,7 @@ import type { Difficulty, GameId } from "@/games/core";
 import { KancheGame } from "@/games/kanche/KancheGame";
 import { GameFrame, type PlayProps } from "@/games/ui/GameFrame";
 import { GameThumb } from "@/games/ui/Thumb";
+import { ArenaCast } from "@/games/ui/ArenaCast";
 import { GameTutorial } from "@/games/GameTutorial";
 import { GilliPlay } from "@/games/gilliDanda/GilliPlay";
 import { PitthuPlay } from "@/games/pitthu/PitthuPlay";
@@ -78,6 +79,7 @@ export function GamePage({ id }: { id: GameId }) {
           <button role="tab" aria-selected={tab === "classic"} className={tab === "classic" ? "btn-primary" : "btn-soft"} onClick={() => setTab("classic")}>{t("games.tab.classic")}</button>
         </div>
       )}
+      <ArenaCast key={id} game={id} />
       {id === "kanche" && tab === "classic" ? <KancheGame /> : <GameFrame key={tid ?? "free"} game={id} Play={Play} tournament={tournament} />}
       <GameTutorial game={id} />
     </section>
