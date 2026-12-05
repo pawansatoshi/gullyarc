@@ -1,0 +1,13 @@
+{
+  "network": "Arc Testnet",
+  "chainId": 5042002,
+  "status": "not-deployed",
+  "reason": "Awaiting the owner's own wallet address to use as contract owner and treasury. The shared platform deployer wallet is intentionally not used as owner.",
+  "usdc": "0x3600000000000000000000000000000000000000",
+  "compiler": { "solc": "0.8.28", "evmVersion": "cancun", "optimizer": true, "runs": 200 },
+  "contracts": {
+    "GullyArcRewardVault": { "address": null, "deployTx": null, "block": null, "constructorArgs": null, "verification": "not-verified" },
+    "GullyArcRegistry": { "address": null, "deployTx": null, "block": null, "constructorArgs": null, "verification": "not-verified" }
+  },
+  "roles": { "owner": null, "rewardSigner": null, "treasury": null, "resultsSigner": null }
+}

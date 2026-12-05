@@ -1,0 +1,41 @@
+{
+  "name": "gullyarc",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "GullyArc: traditional Indian street games on Arc (Testnet and Mainnet, isolated).",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0 --port 5173",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --host 0.0.0.0 --port 4173",
+    "typecheck": "tsc --noEmit",
+    "lint": "oxlint src",
+    "test": "vitest run",
+    "check": "bun run lint && bun run typecheck && bun run test",
+    "verify:rpc": "bun scripts/verify-rpc.ts"
+  },
+  "dependencies": {
+    "@openzeppelin/contracts": "5.1.0",
+    "forge-std": "github:foundry-rs/forge-std#v1.9.7",
+    "lucide-react": "^1.87.0",
+    "qrcode-generator": "^2.0.4",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "viem": "^2.21.0"
+  },
+  "devDependencies": {
+    "@types/jsdom": "^30.0.0",
+    "@types/node": "^22.0.0",
+    "@types/react": "^18.3.3",
+    "@types/react-dom": "^18.3.0",
+    "@vitejs/plugin-react": "^4.3.1",
+    "autoprefixer": "^10.4.19",
+    "jsdom": "^31.0.1",
+    "oxlint": "^0.16.0",
+    "postcss": "^8.4.39",
+    "tailwindcss": "^3.4.6",
+    "typescript": "^5.5.3",
+    "vite": "^5.4.0",
+    "vitest": "^2.0.5"
+  }
+}

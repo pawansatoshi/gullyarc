@@ -1,0 +1,15 @@
+node_modules
+dist
+.env
+.env.*
+!.env.example
+*.log
+traces.jsonl
+console.jsonl
+.circle
+recovery_file*
+contracts/out
+contracts/cache
+.vercel
+cache
+dist

@@ -1,0 +1,75 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --bg: #fbf6ee;
+  --surface: #ffffff;
+  --surface-2: #f4ead9;
+  --ink: #1b2a24;
+  --ink-2: #4b5a52;
+  --line: #e3d5bd;
+  --primary: #b4532f;
+  --primary-ink: #ffffff;
+  --accent: #f59e0b;
+  --test: #18794e;
+  --main: #2775ca;
+  --danger: #b42318;
+  font-size: 16px;
+}
+.dark {
+  --bg: #0f1a16;
+  --surface: #16241f;
+  --surface-2: #1d3029;
+  --ink: #f3ece0;
+  --ink-2: #b9c4bc;
+  --line: #2a4036;
+  --primary: #e0764f;
+  --primary-ink: #1a0f0a;
+  --accent: #ffb347;
+  --test: #4ade80;
+  --main: #6aa9f2;
+  --danger: #ff8a7a;
+}
+.high-contrast { --ink: #000; --ink-2: #111; --line: #000; --bg: #fff; --surface: #fff; }
+.dark.high-contrast { --ink: #fff; --ink-2: #f0f0f0; --line: #fff; --bg: #000; --surface: #000; --surface-2: #111; }
+.large-text { font-size: 19px; }
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
+  animation-duration: 0.001ms !important;
+  transition-duration: 0.001ms !important;
+}
+
+html, body, #root { min-height: 100dvh; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: "DM Sans", "Noto Sans", "Noto Sans Devanagari", sans-serif;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, .display { font-family: "Space Grotesk", "DM Sans", sans-serif; letter-spacing: -0.02em; text-wrap: balance; }
+p { text-wrap: pretty; }
+.tnum { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+
+@layer components {
+  .card { background: var(--surface); border: 1px solid var(--line); border-radius: 20px; }
+  .card-pad { @apply card p-4; }
+  .btn {
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary { @apply btn; background: var(--primary); color: var(--primary-ink); }
+  .btn-ghost { @apply btn; background: transparent; border: 1px solid var(--line); color: var(--ink); }
+  .btn-soft { @apply btn; background: var(--surface-2); color: var(--ink); }
+  .input {
+    @apply min-h-[48px] w-full rounded-xl px-3 text-base outline-none;
+    background: var(--surface); border: 1px solid var(--line); color: var(--ink);
+  }
+  .label { @apply text-xs font-semibold uppercase; letter-spacing: 0.08em; color: var(--ink-2); }
+  .muted { color: var(--ink-2); }
+  .chip { @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-semibold; background: var(--surface-2); }
+  .notice { @apply rounded-xl p-3 text-sm; background: var(--surface-2); border: 1px solid var(--line); }
+  .notice-warn { @apply notice; border-color: var(--accent); }
+  .notice-bad { @apply notice; border-color: var(--danger); color: var(--danger); }
+  .skeleton { @apply animate-pulse rounded-lg; background: var(--surface-2); }
+}
