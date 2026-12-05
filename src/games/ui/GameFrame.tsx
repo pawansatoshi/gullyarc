@@ -44,7 +44,7 @@ export function GameFrame({ game, Play, tournament }: { game: GameId; Play: Comp
   const info = GAMES.find((g) => g.id === game);
   const { t, info: lang } = useI18n();
   const { prefs } = usePrefs();
-  const [mode, setMode] = useState<Mode>(tournament ? "ranked" : "solo");
+  const [mode, setMode] = useState<Mode>(tournament ? "ranked" : "bot");
   const [difficulty, setDifficulty] = useState<Difficulty>(tournament?.difficulty ?? "medium");
   const [seed, setSeed] = useState(() => randomSeed());
   const [phase, setPhase] = useState<"setup" | "play" | "result">("setup");
@@ -57,6 +57,9 @@ export function GameFrame({ game, Play, tournament }: { game: GameId; Play: Comp
   const [runKey, setRunKey] = useState(0);
   const [challenge, setChallenge] = useState<Challenge | null>(null);
   const [startError, setStartError] = useState<string>();
+  const hindi = lang.speech.toLowerCase().startsWith("hi");
+  const expertLabel = hindi ? "एक्सपर्ट कंप्यूटर" : "Expert computer";
+  const computerLabel = difficulty === "hard" ? expertLabel : (hindi ? "कंप्यूटर खिलाड़ी" : "Computer opponent");
   const online = useOnline();
   const { network } = useNetwork();
 
@@ -78,7 +81,9 @@ export function GameFrame({ game, Play, tournament }: { game: GameId; Play: Comp
   const players = mode === "local" ? 2 : 1;
   const labelOf = (i: number) => (mode === "local" ? (i === 0 ? t("kanche.playerOne") : t("kanche.playerTwo")) : t("kanche.playerOne"));
 
-  const start = async (m: Mode = mode) => {
+  const start = async (m: Mode = mode, selectedDifficulty: Difficulty = difficulty) => {
+    // Never convert a ranked/tournament attempt into a computer match.
+    if (tournament && m !== "ranked") return;
     setStartError(undefined);
     let nextSeed = randomSeed();
     setChallenge(null);
@@ -87,7 +92,7 @@ export function GameFrame({ game, Play, tournament }: { game: GameId; Play: Comp
         setStartError(online.rankedBlocker ?? t("online.signInFirst"));
         return;
       }
-      const r = await apiCall<Challenge>("challenge", { method: "POST", chainId: network.chainId, body: { game, difficulty, ...(tournament ? { tournamentId: tournament.id } : {}) } });
+      const r = await apiCall<Challenge>("challenge", { method: "POST", chainId: network.chainId, body: { game, difficulty: selectedDifficulty, ...(tournament ? { tournamentId: tournament.id } : {}) } });
       if (!r.ok) {
         setStartError(r.error);
         return;
@@ -96,6 +101,7 @@ export function GameFrame({ game, Play, tournament }: { game: GameId; Play: Comp
       nextSeed = r.data.seed;
     }
     setMode(m);
+    setDifficulty(selectedDifficulty);
     setSeed(nextSeed);
     setOutcomes([]);
     setTurn(0);
@@ -116,7 +122,9 @@ export function GameFrame({ game, Play, tournament }: { game: GameId; Play: Comp
       return;
     }
     if (mode !== "practice" && mode !== "ranked") recordBest(game, mode, difficulty, next[0].score);
-    sfx(next[0].score > 0 ? "win" : "lose");
+    const opponent = mode === "bot" ? botScore(game, difficulty, seed) : undefined;
+    const positive = out.valid && (opponent === undefined ? next[0].score > 0 : next[0].score >= opponent);
+    sfx(positive ? "win" : "lose");
     setPhase("result");
   };
 
@@ -186,6 +194,15 @@ export function GameFrame({ game, Play, tournament }: { game: GameId; Play: Comp
             </div>
           )}
           {startError && <p className="notice-bad" role="alert">{startError}</p>}
+          {!tournament && <div className="notice space-y-2">
+            <p className="font-semibold text-sm">{hindi ? "खिलाड़ी का इंतजार नहीं — कंप्यूटर से खेलें" : "No waiting — challenge the computer"}</p>
+            <p className="text-xs">{hindi ? "कंप्यूटर असली खिलाड़ी नहीं है। दोनों एक जैसे नियमों और चुनौती पर खेलते हैं; स्कोर की तुलना होती है। कोई वॉलेट या ऑनलाइन खिलाड़ी जरूरी नहीं।" : "An explicitly labeled computer opponent plays the same seeded challenge under the same rules. Compare scores without a wallet or online player. This is not live PvP."}</p>
+            <div className="grid grid-cols-2 gap-2">
+              <button type="button" className="btn-soft" onClick={() => void start("bot", "medium")}>{hindi ? "कंप्यूटर से खेलें" : "Quick vs computer"}</button>
+              <button type="button" className="btn-primary" onClick={() => void start("bot", "hard")}>{expertLabel}</button>
+            </div>
+            <p className="text-xs muted">{hindi ? "एक्सपर्ट = कठिन स्तर। ये मैच अनरैंक्ड हैं; USDC इनाम नहीं।" : "Expert uses Hard difficulty. Computer matches are unranked and carry no USDC rewards."}</p>
+          </div>}
           {mode === "bot" && <p className="text-xs muted">{t("games.botNote")}</p>}
           {mode === "local" && <p className="text-xs muted">{t("games.localNote")}</p>}
           {mode === "practice" && <p className="text-xs muted">{t("games.practiceNote")}</p>}
@@ -201,6 +218,7 @@ export function GameFrame({ game, Play, tournament }: { game: GameId; Play: Comp
           <div className="flex flex-wrap items-center gap-2">
             <span className="chip">{info?.name} · {t(`kanche.${difficulty}` as const)}</span>
             <span className="chip">{labelOf(turn)}</span>
+            {mode === "bot" && <span className="chip">{computerLabel} · BOT</span>}
             {mode === "practice" && <span className="chip">{t("games.practice")}</span>}
             <div className="ml-auto flex gap-1">
               <button className="btn-ghost !px-3" onClick={() => setPaused((p) => !p)} aria-label={paused ? t("kanche.resume") : t("kanche.pause")}>
@@ -230,7 +248,7 @@ export function GameFrame({ game, Play, tournament }: { game: GameId; Play: Comp
             ))}
             {mode === "bot" && (
               <div>
-                <p className="label">{t("kanche.bot")}</p>
+                <p className="label">{computerLabel} · BOT</p>
                 <p className="display tnum text-4xl font-bold">{bot}</p>
               </div>
             )}
