@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { Gamepad2, Home, Settings, Trophy, User, Wallet as WalletIcon, Gift } from "lucide-react";
 import { Link, useRouter } from "@/router";
 import { Logo } from "./Logo";
@@ -9,6 +9,8 @@ import { useI18n } from "@/i18n";
 import { useWallet } from "@/wallet/WalletProvider";
 import { shortAddress } from "@/lib/money";
 import type { TKey } from "@/i18n/en";
+import { GAMES } from "@/games/catalog";
+import { applyRouteMeta } from "@/lib/meta";
 
 const NAV: Array<{ to: string; key: TKey; icon: typeof Home }> = [
   { to: "/", key: "nav.home", icon: Home },
@@ -23,6 +25,11 @@ export function Shell({ children }: { children: ReactNode }) {
   const { t } = useI18n();
   const wallet = useWallet();
   const [settings, setSettings] = useState(false);
+  useEffect(() => {
+    const m = /^\/games\/([a-z-]+)$/.exec(path);
+    const game = m ? GAMES.find((g) => g.id === m[1])?.name : undefined;
+    applyRouteMeta(path, game);
+  }, [path]);
   const active = (to: string) => (to === "/" ? path === "/" : path.startsWith(to));
 
   return (
@@ -50,7 +57,10 @@ export function Shell({ children }: { children: ReactNode }) {
         <NetworkStatus />
         {children}
         <footer className="pt-6 text-center text-xs muted">
-          <p>GullyArc by Pawansatoshi · <Link to="/about" className="underline">About</Link> · <Link to="/safety" className="underline">{t("safety.title")}</Link></p>
+          <p>GullyArc by Pawansatoshi</p>
+          <p className="mt-1 flex flex-wrap justify-center gap-x-3 gap-y-1">
+            {([["/tournaments", t("tour.title")], ["/tutorials", t("nav.tutorials")], ["/transparency", t("nav.transparency")], ["/about", t("nav.about")], ["/support", t("nav.support")], ["/privacy", "Privacy"], ["/terms", "Terms"], ["/safety", t("safety.title")]] as Array<[string, string]>).map(([to, label]) => <Link key={to} to={to} className="underline">{label}</Link>)}
+          </p>
           <p className="mt-1">Free skill games. No wagers. Testnet USDC has no real value.</p>
         </footer>
       </main>

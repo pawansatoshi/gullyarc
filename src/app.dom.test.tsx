@@ -8,6 +8,7 @@ import { WalletProvider } from "@/wallet/WalletProvider";
 import { I18nProvider } from "@/i18n";
 import { PrefsProvider } from "@/prefs/PrefsProvider";
 import { Router } from "@/router";
+import { OnlineProvider } from "@/online/OnlineProvider";
 
 (globalThis as unknown as { IS_REACT_ACT_ENVIRONMENT: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
 
@@ -25,9 +26,11 @@ async function mount(path = "/") {
         <I18nProvider>
           <NetworkProvider>
             <WalletProvider>
-              <Router>
-                <App />
-              </Router>
+              <OnlineProvider>
+                <Router>
+                  <App />
+                </Router>
+              </OnlineProvider>
             </WalletProvider>
           </NetworkProvider>
         </I18nProvider>
@@ -111,12 +114,45 @@ describe("network selector (one app, two isolated networks)", () => {
     expect(host.textContent).not.toMatch(/\d+\.\d\d USDC/);
   });
 
-  it("lists in-development games as disabled, not playable", async () => {
+  it("lists all six games and each links to its own page", async () => {
     await mount("/games");
     await act(async () => {
-      await new Promise((r) => setTimeout(r, 50));
+      await new Promise((r) => setTimeout(r, 80));
     });
-    const disabled = Array.from(host.querySelectorAll("button[disabled]")).filter((b) => b.textContent?.includes("In development"));
-    expect(disabled.length).toBe(5);
+    const links = Array.from(host.querySelectorAll<HTMLAnchorElement>('a[href^="/games/"]')).map((a) => a.getAttribute("href"));
+    expect(links.sort()).toEqual(["/games/gilli-danda", "/games/kabaddi", "/games/kanche", "/games/lattu", "/games/pitthu", "/games/stapu"]);
+  });
+
+  for (const id of ["kanche", "gilli-danda", "pitthu", "lattu", "stapu", "kabaddi"]) {
+    it(`${id}: page mounts, shows modes and tutorial, starts a practice game without crashing`, async () => {
+      await mount(`/games/${id}`);
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 150));
+      });
+      expect(host.textContent).toContain("How to play");
+      const practice = Array.from(host.querySelectorAll("button")).find((b) => b.textContent?.trim() === "Practice");
+      expect(practice, "practice mode button").toBeTruthy();
+      await click(practice as Element);
+      const play = Array.from(host.querySelectorAll("button")).find((b) => b.textContent?.includes("Play now"));
+      expect(play).toBeTruthy();
+      await click(play as Element);
+      await act(async () => {
+        await new Promise((r) => setTimeout(r, 120));
+      });
+      expect(host.querySelector("canvas")).toBeTruthy();
+      expect(host.textContent).toContain("Exit");
+    });
+  }
+
+  it("ranked mode explains why it is unavailable when the online service is missing", async () => {
+    await mount("/games/gilli-danda");
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 150));
+    });
+    const ranked = Array.from(host.querySelectorAll("button")).find((b) => b.textContent?.trim() === "Ranked");
+    await click(ranked as Element);
+    expect(host.textContent).toMatch(/database|online service|not reachable/i);
+    const start = Array.from(host.querySelectorAll("button")).find((b) => b.textContent?.includes("Play now")) as HTMLButtonElement;
+    expect(start.disabled).toBe(true);
   });
 });

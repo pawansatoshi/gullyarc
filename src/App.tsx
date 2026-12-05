@@ -1,13 +1,28 @@
 import { Suspense, lazy } from "react";
 import { Shell } from "@/components/Shell";
 import { useRouter } from "@/router";
-import { AboutPage, HomePage, NotFoundPage, RankingsPage, RewardsPage, SafetyPage } from "@/pages/InfoPages";
+import { isGameId } from "@/games/registry";
+import { NotFoundPage } from "@/pages/InfoPages";
+import { HomePage } from "@/pages/HomePage";
 
 // Heavy routes are code-split so first load stays small on slow mobile data.
-const GamesPage = lazy(() => import("@/pages/GamesPages").then((m) => ({ default: m.GamesPage })));
-const KanchePage = lazy(() => import("@/pages/GamesPages").then((m) => ({ default: m.KanchePage })));
-const ProfilePage = lazy(() => import("@/pages/GamesPages").then((m) => ({ default: m.ProfilePage })));
-const WalletPage = lazy(() => import("@/pages/WalletPage").then((m) => ({ default: m.WalletPage })));
+const lazyPage = <K extends string>(load: () => Promise<Record<K, React.ComponentType>>, name: K) =>
+  lazy(() => load().then((m) => ({ default: m[name] })));
+const GamesPage = lazyPage(() => import("@/pages/GamesPages"), "GamesPage");
+const WalletPage = lazyPage(() => import("@/pages/WalletPage"), "WalletPage");
+const RankingsPage = lazyPage(() => import("@/pages/RankingsPage"), "RankingsPage");
+const TournamentsPage = lazyPage(() => import("@/pages/TournamentsPage"), "TournamentsPage");
+const RewardsPage = lazyPage(() => import("@/pages/RewardsPage"), "RewardsPage");
+const ProfilePage = lazyPage(() => import("@/pages/ProfilePage"), "ProfilePage");
+const AdminPage = lazyPage(() => import("@/pages/AdminPage"), "AdminPage");
+const AboutPage = lazyPage(() => import("@/pages/StaticPages"), "AboutPage");
+const PrivacyPage = lazyPage(() => import("@/pages/StaticPages"), "PrivacyPage");
+const TermsPage = lazyPage(() => import("@/pages/StaticPages"), "TermsPage");
+const ResponsiblePage = lazyPage(() => import("@/pages/StaticPages"), "ResponsiblePage");
+const SupportPage = lazyPage(() => import("@/pages/StaticPages"), "SupportPage");
+const TutorialsPage = lazyPage(() => import("@/pages/StaticPages"), "TutorialsPage");
+const TransparencyPage = lazyPage(() => import("@/pages/StaticPages"), "TransparencyPage");
+const GamePage = lazy(() => import("@/pages/GamesPages").then((m) => ({ default: m.GamePage })));
 
 export function App() {
   const { path } = useRouter();
@@ -16,14 +31,23 @@ export function App() {
   switch (clean) {
     case "/": page = <HomePage />; break;
     case "/games": page = <GamesPage />; break;
-    case "/games/kanche": page = <KanchePage />; break;
     case "/rankings": page = <RankingsPage />; break;
+    case "/tournaments": page = <TournamentsPage />; break;
     case "/rewards": page = <RewardsPage />; break;
     case "/profile": page = <ProfilePage />; break;
     case "/wallet": page = <WalletPage />; break;
+    case "/admin": page = <AdminPage />; break;
     case "/about": page = <AboutPage />; break;
-    case "/safety": page = <SafetyPage />; break;
-    default: page = <NotFoundPage />;
+    case "/privacy": page = <PrivacyPage />; break;
+    case "/terms": page = <TermsPage />; break;
+    case "/safety": page = <ResponsiblePage />; break;
+    case "/support": page = <SupportPage />; break;
+    case "/tutorials": page = <TutorialsPage />; break;
+    case "/transparency": page = <TransparencyPage />; break;
+    default: {
+      const m = /^\/games\/([a-z-]+)$/.exec(clean);
+      page = m && isGameId(m[1]) ? <GamePage id={m[1]} /> : <NotFoundPage />;
+    }
   }
   return (
     <Shell>

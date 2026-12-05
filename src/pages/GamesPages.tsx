@@ -1,9 +1,31 @@
-import { Lock, Play } from "lucide-react";
-import { Link } from "@/router";
+import { useState, type ComponentType } from "react";
+import { Play } from "lucide-react";
+import { Link, useRouter } from "@/router";
 import { useI18n } from "@/i18n";
-import { GAMES, KANCHE_RULES } from "@/games/catalog";
+import { GAMES } from "@/games/catalog";
+import type { Difficulty, GameId } from "@/games/core";
 import { KancheGame } from "@/games/kanche/KancheGame";
-import { loadBests } from "@/games/scores";
+import { GameFrame, type PlayProps } from "@/games/ui/GameFrame";
+import { GameThumb } from "@/games/ui/Thumb";
+import { GameTutorial } from "@/games/GameTutorial";
+import { GilliPlay } from "@/games/gilliDanda/GilliPlay";
+import { PitthuPlay } from "@/games/pitthu/PitthuPlay";
+import { LattuPlay } from "@/games/lattu/LattuPlay";
+import { StapuPlay } from "@/games/stapu/StapuPlay";
+import { KabaddiPlay } from "@/games/kabaddi/KabaddiPlay";
+
+function KanchePlay({ seed, difficulty, paused, onFinish }: PlayProps) {
+  return <KancheGame embed={{ seed, difficulty, paused, onFinish: (shots) => onFinish({ inputs: shots }) }} />;
+}
+
+const PLAYERS: Record<GameId, ComponentType<PlayProps>> = {
+  kanche: KanchePlay,
+  "gilli-danda": GilliPlay,
+  pitthu: PitthuPlay,
+  lattu: LattuPlay,
+  stapu: StapuPlay,
+  kabaddi: KabaddiPlay,
+};
 
 export function GamesPage() {
   const { t } = useI18n();
@@ -13,24 +35,16 @@ export function GamesPage() {
         <h1 className="display text-2xl font-bold">{t("games.title")}</h1>
         <p className="muted text-sm">{t("games.free")}</p>
       </div>
-      <ul className="space-y-2">
+      <ul className="grid gap-2 sm:grid-cols-2">
         {GAMES.map((g) => (
           <li key={g.id} className="card-pad flex items-start gap-3">
-            <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl text-lg font-bold" style={{ background: "var(--surface-2)" }} aria-hidden>{g.hindi.slice(0, 2)}</div>
+            <GameThumb game={g.id as GameId} />
             <div className="min-w-0 flex-1">
-              <div className="flex flex-wrap items-center gap-2">
-                <h2 className="display text-lg font-bold">{g.name}</h2>
-                <span className="chip">{g.status === "playable" ? "Playable" : t("games.comingSoon")}</span>
-              </div>
+              <h2 className="display text-lg font-bold">{g.name} <span className="muted text-sm font-normal">{g.hindi}</span></h2>
               <p className="muted text-sm">{g.blurb}</p>
-              {g.modes.length > 0 && <p className="mt-1 text-xs muted">Modes: {g.modes.join(" · ")}</p>}
-              {g.note && <p className="mt-1 text-xs muted">{g.note}</p>}
+              <p className="mt-1 text-xs muted">{g.modes.join(" · ")}</p>
+              <Link to={`/games/${g.id}`} className="btn-primary mt-2"><Play size={16} />{t("games.playNow")}</Link>
             </div>
-            {g.status === "playable" ? (
-              <Link to={`/games/${g.id}`} className="btn-primary self-center"><Play size={16} />{t("games.playNow")}</Link>
-            ) : (
-              <button className="btn-ghost self-center" disabled title={g.note}><Lock size={16} />{t("games.comingSoon")}</button>
-            )}
           </li>
         ))}
       </ul>
@@ -38,55 +52,34 @@ export function GamesPage() {
   );
 }
 
-export function KanchePage() {
+export function GamePage({ id }: { id: GameId }) {
   const { t } = useI18n();
+  const info = GAMES.find((g) => g.id === id);
+  const [tab, setTab] = useState<"challenge" | "classic">("challenge");
+  const { search } = useRouter();
+  const qs = new URLSearchParams(search);
+  const tid = qs.get("t");
+  const d = qs.get("d");
+  const tournament = tid && /^[0-9a-f-]{36}$/.test(tid) && (d === "easy" || d === "medium" || d === "hard") ? { id: tid, difficulty: d as Difficulty } : undefined;
+  if (!info) return null;
+  const Play = PLAYERS[id];
   return (
     <section className="space-y-3">
-      <div>
-        <h1 className="display text-2xl font-bold">{t("kanche.name")} <span className="muted text-base font-normal">· {t("kanche.sub")}</span></h1>
-        <p className="muted text-sm">{t("games.free")} {t("games.unranked")}</p>
-      </div>
-      <KancheGame />
-      <details className="card-pad">
-        <summary className="cursor-pointer text-base font-bold">{t("games.howTo")} / {t("kanche.rulesTitle")}</summary>
-        <div className="mt-2 space-y-2 text-sm">
-          <p>{KANCHE_RULES.background}</p>
-          <ol className="list-decimal space-y-1 pl-5">{KANCHE_RULES.digital.map((r) => <li key={r}>{r}</li>)}</ol>
-          <h3 className="label">Beginner tips</h3>
-          <ul className="list-disc pl-5">{KANCHE_RULES.tips.map((r) => <li key={r}>{r}</li>)}</ul>
-          <h3 className="label">Common mistakes</h3>
-          <ul className="list-disc pl-5">{KANCHE_RULES.mistakes.map((r) => <li key={r}>{r}</li>)}</ul>
-          <p className="notice">{KANCHE_RULES.reward}</p>
+      <div className="flex items-start gap-3">
+        <GameThumb game={id} size={56} />
+        <div>
+          <h1 className="display text-2xl font-bold">{info.name} <span className="muted text-base font-normal">{info.hindi}</span></h1>
+          <p className="muted text-sm">{t("games.free")}</p>
         </div>
-      </details>
-    </section>
-  );
-}
-
-export function ProfilePage() {
-  const { t } = useI18n();
-  const bests = loadBests();
-  return (
-    <section className="space-y-3">
-      <h1 className="display text-2xl font-bold">{t("profile.title")}</h1>
-      <div className="card-pad space-y-2">
-        <h2 className="label">{t("profile.bests")}</h2>
-        {bests.length === 0 ? (
-          <p className="muted text-sm">{t("profile.none")}</p>
-        ) : (
-          <ul className="divide-y" style={{ borderColor: "var(--line)" }}>
-            {bests.map((b) => (
-              <li key={`${b.game}-${b.mode}-${b.difficulty}`} className="flex items-center justify-between py-2 text-sm">
-                <span className="capitalize">{b.game} · {b.mode} · {b.difficulty}</span>
-                <span className="tnum font-bold">{b.score}</span>
-              </li>
-            ))}
-          </ul>
-        )}
       </div>
-      <p className="notice text-sm">
-        Accounts, usernames, regions, XP and match history need the persistent database, which is not connected yet. Guest bests above are stored only on this device.
-      </p>
+      {id === "kanche" && (
+        <div className="grid grid-cols-2 gap-2" role="tablist">
+          <button role="tab" aria-selected={tab === "challenge"} className={tab === "challenge" ? "btn-primary" : "btn-soft"} onClick={() => setTab("challenge")}>{t("games.tab.challenge")}</button>
+          <button role="tab" aria-selected={tab === "classic"} className={tab === "classic" ? "btn-primary" : "btn-soft"} onClick={() => setTab("classic")}>{t("games.tab.classic")}</button>
+        </div>
+      )}
+      {id === "kanche" && tab === "classic" ? <KancheGame /> : <GameFrame key={tid ?? "free"} game={id} Play={Play} tournament={tournament} />}
+      <GameTutorial game={id} />
     </section>
   );
 }

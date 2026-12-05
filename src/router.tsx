@@ -3,24 +3,31 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, t
 /** Minimal path router (History API) so every page is a real, shareable URL. */
 interface RouterCtx {
   path: string;
+  search: string;
   navigate: (to: string) => void;
 }
 const Ctx = createContext<RouterCtx | null>(null);
 
 export function Router({ children }: { children: ReactNode }) {
   const [path, setPath] = useState(() => window.location.pathname);
+  const [search, setSearch] = useState(() => window.location.search);
   useEffect(() => {
-    const onPop = () => setPath(window.location.pathname);
+    const onPop = () => {
+      setPath(window.location.pathname);
+      setSearch(window.location.search);
+    };
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
   const navigate = useCallback((to: string) => {
-    if (to === window.location.pathname) return;
+    if (to === window.location.pathname + window.location.search) return;
     window.history.pushState({}, "", to);
-    setPath(to);
+    const u = new URL(to, window.location.origin);
+    setPath(u.pathname);
+    setSearch(u.search);
     window.scrollTo({ top: 0 });
   }, []);
-  const value = useMemo(() => ({ path, navigate }), [path, navigate]);
+  const value = useMemo(() => ({ path, search, navigate }), [path, search, navigate]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
 

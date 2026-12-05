@@ -36,7 +36,7 @@ interface EndpointState {
   lastProbe?: ProbeResult;
 }
 
-type Fetch = typeof fetch;
+type Fetch = (input: string | URL | Request, init?: RequestInit) => Promise<Response>;
 
 class JsonRpcError extends Error {
   code: number;

@@ -22,7 +22,7 @@ export interface TxRecord {
   timestamp?: number; // ms epoch
   blockNumber?: number;
   status: TxStatus;
-  kind: "usdc-transfer";
+  kind: "usdc-transfer" | "reward-claim" | "contract-call";
   source: "app" | "explorer";
 }
 

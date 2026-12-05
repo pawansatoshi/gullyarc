@@ -19,13 +19,21 @@ function randomSeed(): number {
   return a[0];
 }
 
-export function KancheGame() {
+export interface KancheEmbed {
+  seed: number;
+  difficulty: Difficulty;
+  paused?: boolean;
+  onFinish: (shots: Shot[]) => void;
+}
+
+export function KancheGame({ embed }: { embed?: KancheEmbed } = {}) {
   const { t, info } = useI18n();
   const { prefs } = usePrefs();
   const [mode, setMode] = useState<Mode>("solo");
-  const [difficulty, setDifficulty] = useState<Difficulty>("medium");
-  const [match, setMatch] = useState<Match>(() => newMatch("solo", "medium", randomSeed(), ["", ""]));
-  const [paused, setPaused] = useState(false);
+  const [difficulty, setDifficulty] = useState<Difficulty>(embed?.difficulty ?? "medium");
+  const [match, setMatch] = useState<Match>(() => newMatch("solo", embed?.difficulty ?? "medium", embed?.seed ?? randomSeed(), ["", ""]));
+  const [pausedLocal, setPaused] = useState(false);
+  const paused = pausedLocal || !!embed?.paused;
   const [busy, setBusy] = useState(false);
   const [announce, setAnnounce] = useState("");
   const [kb, setKb] = useState<Shot>({ angle: 256, power: 60 });
@@ -175,7 +183,8 @@ export function KancheGame() {
         say(`${nm}: +${result.points}`);
         if (next.finished) {
           const best = Math.max(...next.players.map((p) => p.score));
-          recordBest("kanche", next.mode, next.difficulty, next.players[0].score);
+          if (embed) embed.onFinish(next.players[0].shots);
+          else recordBest("kanche", next.mode, next.difficulty, next.players[0].score);
           playSfx(best > 0 ? "win" : "lose", vol);
         }
       };
@@ -254,6 +263,7 @@ export function KancheGame() {
 
   return (
     <div className="space-y-3">
+      {!embed && (
       <div className="card-pad space-y-3">
         <div className="grid grid-cols-3 gap-2" role="group" aria-label="Mode">
           {(["solo", "bot", "local"] as Mode[]).map((m) => (
@@ -271,6 +281,7 @@ export function KancheGame() {
           ))}
         </div>
       </div>
+      )}
 
       <div className="card-pad">
         <div className="mb-2 flex flex-wrap items-center justify-between gap-2 text-sm">
@@ -318,9 +329,11 @@ export function KancheGame() {
             {paused ? <Play size={16} /> : <Pause size={16} />}
             {paused ? t("kanche.resume") : t("kanche.pause")}
           </button>
-          <button className="btn-primary flex-1" onClick={() => reset(mode, difficulty)}>
-            <RotateCcw size={16} /> {t("kanche.restart")}
-          </button>
+          {!embed && (
+            <button className="btn-primary flex-1" onClick={() => reset(mode, difficulty)}>
+              <RotateCcw size={16} /> {t("kanche.restart")}
+            </button>
+          )}
         </div>
         {canHumanShoot && (
           <div className="mt-2 flex gap-2">

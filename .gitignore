@@ -13,3 +13,4 @@ contracts/cache
 .vercel
 cache
 dist
+api/_server.js

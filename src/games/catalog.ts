@@ -1,5 +1,6 @@
 export type GameStatus = "playable" | "in-development";
 
+
 export interface GameInfo {
   id: string;
   name: string;
@@ -15,18 +16,29 @@ export interface GameInfo {
 /** A game is "playable" only when its core mechanics are implemented and tested. */
 export const GAMES: GameInfo[] = [
   {
-    id: "kanche",
-    name: "Kanche",
-    hindi: "कंचे",
-    blurb: "Flick your shooter marble into the rack and knock marbles out of the ring.",
-    status: "playable",
-    modes: ["Five-shot challenge (guest, unranked)", "Vs computer (bot)", "Local two-player (one device)", "Easy / Medium / Hard"],
+    id: "kanche", name: "Kanche", hindi: "कंचे", blurb: "Flick your shooter marble into the rack and knock marbles out of the ring.", status: "playable",
+    modes: ["Five-shot challenge", "Ranked challenge (server-verified)", "Vs computer bot (turns)", "Local two-player (turns)", "Easy / Medium / Hard"],
   },
-  { id: "gilli-danda", name: "Gilli Danda", hindi: "गिल्ली डंडा", blurb: "Launch the gilli, time your strike, score distance and accuracy.", status: "in-development", modes: [], note: "Phase 6. Not playable yet." },
-  { id: "pitthu", name: "Pitthu / Lagori", hindi: "पिट्ठू", blurb: "Throw at seven stacked stones, then rebuild the stack before you are tagged.", status: "in-development", modes: [], note: "Phase 6. Not playable yet." },
-  { id: "lattu", name: "Lattu", hindi: "लट्टू", blurb: "Pull the string, launch the top, and keep it spinning.", status: "in-development", modes: [], note: "Phase 6. Not playable yet." },
-  { id: "stapu", name: "Stapu / Hopscotch", hindi: "स्टापू", blurb: "Throw the marker and hop the numbered court without a foul.", status: "in-development", modes: [], note: "Phase 6. Not playable yet." },
-  { id: "kabaddi", name: "Kabaddi", hindi: "कबड्डी", blurb: "A simplified 2D raid: tag defenders and get back before time runs out.", status: "in-development", modes: [], note: "Phase 6. Not playable yet." },
+  {
+    id: "gilli-danda", name: "Gilli Danda", hindi: "गिल्ली डंडा", blurb: "Time your strike, launch the gilli past the wind and land it in the star zone.", status: "playable",
+    modes: ["Solo", "Ranked challenge (server-verified)", "Vs computer bot (same seed)", "Local two-player (same seed)", "Practice", "Easy / Medium / Hard"],
+  },
+  {
+    id: "pitthu", name: "Pitthu / Lagori", hindi: "पिट्ठू", blurb: "Knock down seven stones, then rebuild the stack before the defender's ball tags you.", status: "playable",
+    modes: ["Solo", "Ranked challenge (server-verified)", "Vs computer bot (same seed)", "Local two-player (same seed)", "Practice", "Easy / Medium / Hard"],
+  },
+  {
+    id: "lattu", name: "Lattu", hindi: "लट्टू", blurb: "Pull the string, release on time and keep your spinning top balanced as long as you can.", status: "playable",
+    modes: ["Solo", "Ranked challenge (server-verified)", "Vs computer bot (same seed)", "Local two-player (same seed)", "Practice", "Easy / Medium / Hard"],
+  },
+  {
+    id: "stapu", name: "Stapu / Hopscotch", hindi: "स्टापू", blurb: "Throw the marker into the numbered box, then hop the court on the beat. Six levels, three lives.", status: "playable",
+    modes: ["Solo", "Ranked challenge (server-verified)", "Vs computer bot (same seed)", "Local two-player (same seed)", "Practice", "Easy / Medium / Hard"],
+  },
+  {
+    id: "kabaddi", name: "Kabaddi", hindi: "कबड्डी", blurb: "Raid the other half, tag defenders and get back. In Practice you can defend against a computer raider too.", status: "playable",
+    modes: ["Solo raids", "Ranked challenge (server-verified)", "Vs computer bot (same seed)", "Local two-player (same seed)", "Practice: raid or defend", "Easy / Medium / Hard"],
+  },
 ];
 
 export const KANCHE_RULES = {

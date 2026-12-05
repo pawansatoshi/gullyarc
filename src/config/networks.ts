@@ -36,22 +36,10 @@ export const TESTNET: NetworkConfig = {
     walletConnect: { state: "live" },
     usdcTransfer: { state: "live" },
     faucet: { state: "live" },
-    contracts: {
-      state: "unavailable",
-      reason: "GullyArc contracts are not deployed on Arc Testnet yet (no address recorded in deployments/5042002.json).",
-    },
-    rankedPlay: {
-      state: "unavailable",
-      reason: "Ranked play needs the persistent database and server-side result validation, which are not connected yet.",
-    },
-    tournaments: {
-      state: "unavailable",
-      reason: "Tournaments need the database and a funded reward vault, neither of which exists yet.",
-    },
-    rewards: {
-      state: "unavailable",
-      reason: "No funded reward vault is deployed. Rewards are never shown as claimable until funds exist.",
-    },
+    contracts: { state: "live" },
+    rankedPlay: { state: "live" },
+    tournaments: { state: "live" },
+    rewards: { state: "gated", reason: "Reward campaigns become claimable only when the vault actually holds funds for them." },
     checkout: { state: "gated", reason: "Commercial features are off for the non-commercial prototype." },
   },
   verification: {

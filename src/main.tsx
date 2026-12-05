@@ -7,6 +7,7 @@ import { WalletProvider } from "@/wallet/WalletProvider";
 import { I18nProvider } from "@/i18n";
 import { PrefsProvider } from "@/prefs/PrefsProvider";
 import { Router } from "@/router";
+import { OnlineProvider } from "@/online/OnlineProvider";
 import { registerServiceWorker } from "@/pwa";
 
 createRoot(document.getElementById("root") as HTMLElement).render(
@@ -15,9 +16,11 @@ createRoot(document.getElementById("root") as HTMLElement).render(
       <I18nProvider>
         <NetworkProvider>
           <WalletProvider>
-            <Router>
-              <App />
-            </Router>
+            <OnlineProvider>
+              <Router>
+                <App />
+              </Router>
+            </OnlineProvider>
           </WalletProvider>
         </NetworkProvider>
       </I18nProvider>
