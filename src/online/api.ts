@@ -10,8 +10,9 @@ export async function apiCall<T>(
 ): Promise<ApiResult<T>> {
   const q = new URLSearchParams({ chainId: String(opts.chainId) });
   for (const [k, v] of Object.entries(opts.query ?? {})) if (v !== undefined && v !== "") q.set(k, String(v));
+  q.set("route", path);
   try {
-    const res = await fetch(`/api/${path}?${q}`, {
+    const res = await fetch(`/api/gateway?${q}`, {
       method: opts.method ?? "GET",
       credentials: "same-origin",
       headers: opts.method === "POST" ? { "content-type": "application/json", "x-requested-with": "gullyarc" } : undefined,
